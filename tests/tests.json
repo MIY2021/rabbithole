@@ -1,0 +1,69 @@
+[
+  {
+    "name": "Browse mixed discussions and filter sources",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "mixed discussion feed",
+      "Reddit and forum source filters",
+      "original source search links"
+    ],
+    "description": "Verifies the discovery feed combines sources and filters them correctly.",
+    "steps": ["Open Discover", "Select Reddit", "Select Forums", "Select All"],
+    "expected": "All shows both sources; Reddit and Forums filters show only their respective discussion cards."
+  },
+  {
+    "name": "Search the discussion feed and recover from no results",
+    "viewport": "desktop",
+    "covers": ["feed search", "empty state", "clear filters"],
+    "description": "Verifies feed search narrows discussions and the empty state can be cleared.",
+    "steps": [
+      "Search for maintenance",
+      "Replace the query with no matching topic xyz",
+      "Select Clear filters"
+    ],
+    "expected": "Maintenance results are narrowed; an unmatched query shows an empty state; Clear filters restores the feed."
+  },
+  {
+    "name": "Save and remove a discussion",
+    "viewport": "mobile",
+    "covers": [
+      "save discussion",
+      "saved reading list",
+      "remove saved discussion"
+    ],
+    "description": "Verifies a reader can save a discussion, find it in Saved and remove it.",
+    "steps": [
+      "Open Discover",
+      "Save the first discussion",
+      "Open Saved",
+      "Remove the saved discussion"
+    ],
+    "expected": "The saved thread appears in Saved and disappears after removal."
+  },
+  {
+    "name": "Explore a related topic",
+    "viewport": "desktop",
+    "covers": ["Explore topics navigation", "related topic selection"],
+    "description": "Verifies selecting a related topic opens the discovery feed for that topic.",
+    "steps": ["Open Explore topics", "Select Maintenance"],
+    "expected": "Discover is displayed with Maintenance as the current topic."
+  },
+  {
+    "name": "Start a new exploration with input validation",
+    "viewport": "mobile",
+    "covers": [
+      "new exploration dialog",
+      "topic input validation",
+      "new exploration preview"
+    ],
+    "description": "Verifies an empty topic is rejected and a valid topic starts a new preview exploration.",
+    "steps": [
+      "Open Explore something",
+      "Submit without entering text",
+      "Enter electric vehicle battery recycling",
+      "Select Explore"
+    ],
+    "expected": "Empty input displays validation; valid input closes the dialog and becomes the current exploration."
+  }
+]
