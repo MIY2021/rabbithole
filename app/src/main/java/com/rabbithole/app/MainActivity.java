@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.content.ClipData;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -18,10 +19,12 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(17,18,16));
-        getWindow().setNavigationBarColor(Color.rgb(17,18,16));
+        getWindow().setStatusBarColor(Color.rgb(17, 18, 16));
+        getWindow().setNavigationBarColor(Color.rgb(17, 18, 16));
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(17,18,16));
+        webView.setBackgroundColor(Color.rgb(17, 18, 16));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -33,10 +36,8 @@ public class MainActivity extends Activity {
                 String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
                 if ("rabbithole-4s1e5z.v2.appdeploy.ai".equals(host)) return false;
                 if ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) {
-                    try {
-                        Intent browser = new Intent(Intent.ACTION_VIEW, uri);
-                        startActivity(browser);
-                    } catch (Exception ignored) { }
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+                    catch (Exception ignored) { }
                     return true;
                 }
                 return true;
