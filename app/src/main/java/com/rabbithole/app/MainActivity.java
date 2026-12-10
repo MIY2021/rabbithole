@@ -10,6 +10,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://rabbithole-4s1e5z.v2.appdeploy.ai/";
@@ -25,17 +26,44 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setLoadsImagesAutomatically(true);
-        settings.setJavaScriptCanOpenWindowsAutomatically(true);
-        webView.setWebViewClient(new WebViewClient());
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+                if ("rabbithole-4s1e5z.v2.appdeploy.ai".equals(host)) return false;
+                if ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) {
+                    try {
+                        Intent browser = new Intent(Intent.ACTION_VIEW, uri);
+                        startActivity(browser);
+                    } catch (Exception ignored) { }
+                    return true;
+                }
+                return true;
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         setContentView(webView);
-        loadForIntent(getIntent());
+        boolean shared = isShareIntent(getIntent());
+        if (shared) loadForIntent(getIntent());
+        else if (state != null && webView.restoreState(state) == null) loadForIntent(getIntent());
+        else if (state == null) loadForIntent(getIntent());
+    }
+
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        if (webView != null) webView.saveState(outState);
+        super.onSaveInstanceState(outState);
     }
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         loadForIntent(intent);
+    }
+
+    private boolean isShareIntent(Intent intent) {
+        return intent != null && (Intent.ACTION_SEND.equals(intent.getAction())
+            || Intent.ACTION_VIEW.equals(intent.getAction()));
     }
 
     private String sharedPayload(Intent intent) {
@@ -47,9 +75,7 @@ public class MainActivity extends Activity {
             CharSequence subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
             if (subject != null) value.append(subject);
         }
-        if (value.length() == 0 && intent.getData() != null) {
-            value.append(intent.getData().toString());
-        }
+        if (value.length() == 0 && intent.getData() != null) value.append(intent.getData().toString());
         ClipData clip = intent.getClipData();
         if (value.length() == 0 && clip != null && clip.getItemCount() > 0) {
             ClipData.Item item = clip.getItemAt(0);
@@ -65,8 +91,7 @@ public class MainActivity extends Activity {
 
     private void loadForIntent(Intent intent) {
         if (webView == null) return;
-        if (intent != null && (Intent.ACTION_SEND.equals(intent.getAction())
-                || Intent.ACTION_VIEW.equals(intent.getAction()))) {
+        if (isShareIntent(intent)) {
             String shared = sharedPayload(intent);
             if (!shared.isEmpty()) {
                 Uri destination = Uri.parse(HOME).buildUpon()
