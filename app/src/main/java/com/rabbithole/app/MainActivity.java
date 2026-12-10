@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.content.ClipData;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -24,6 +25,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setLoadsImagesAutomatically(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         setContentView(webView);
@@ -36,17 +38,40 @@ public class MainActivity extends Activity {
         loadForIntent(intent);
     }
 
+    private String sharedPayload(Intent intent) {
+        if (intent == null) return "";
+        StringBuilder value = new StringBuilder();
+        CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (text != null) value.append(text);
+        if (value.length() == 0) {
+            CharSequence subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
+            if (subject != null) value.append(subject);
+        }
+        if (value.length() == 0 && intent.getData() != null) {
+            value.append(intent.getData().toString());
+        }
+        ClipData clip = intent.getClipData();
+        if (value.length() == 0 && clip != null && clip.getItemCount() > 0) {
+            ClipData.Item item = clip.getItemAt(0);
+            if (item.getText() != null) value.append(item.getText());
+            else if (item.getUri() != null) value.append(item.getUri().toString());
+        }
+        if (value.length() == 0) {
+            Uri stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (stream != null) value.append(stream.toString());
+        }
+        return value.toString().trim();
+    }
+
     private void loadForIntent(Intent intent) {
         if (webView == null) return;
-        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
-            String shared = intent.getStringExtra(Intent.EXTRA_TEXT);
-            if (shared == null || shared.trim().isEmpty()) {
-                CharSequence subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
-                shared = subject == null ? "" : subject.toString();
-            }
-            if (shared != null && !shared.trim().isEmpty()) {
+        if (intent != null && (Intent.ACTION_SEND.equals(intent.getAction())
+                || Intent.ACTION_VIEW.equals(intent.getAction()))) {
+            String shared = sharedPayload(intent);
+            if (!shared.isEmpty()) {
                 Uri destination = Uri.parse(HOME).buildUpon()
-                    .appendQueryParameter("shared", shared.trim())
+                    .appendQueryParameter("shared", shared)
+                    .appendQueryParameter("share_source", "android")
                     .build();
                 webView.loadUrl(destination.toString());
                 return;
