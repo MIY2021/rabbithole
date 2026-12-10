@@ -34,3 +34,5 @@ This is the initial UI foundation. Discussion cards are sample content; live sou
 - `src/index.css` — responsive visual system
 - `src/main.tsx` — React entry point
 - `tests/tests.json` — initial user-flow acceptance scenarios
+
+<!-- Android APK build trigger: latest UI deployment snapshot 1796941842607 -->
